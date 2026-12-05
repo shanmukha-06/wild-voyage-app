@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wild Voyage</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest:#0d2a1f; --moss:#1c4a37; --sage:#9dc3a9; --cream:#f3ecdc; --paper:#fbf7ec;
+    --ink:#0d2a1f; --muted:#5b6f63; --yellow:#f2c230; --rust:#c8553d; --line:rgba(243,236,220,.18);
+    box-sizing:border-box;
+    padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--cream);background:var(--forest);overflow-x:hidden;min-height:100vh}
+  h1,h2,h3{font-family:"Playfair Display",Georgia,"Times New Roman",serif;text-transform:uppercase;letter-spacing:.5px;margin:0}
+
+  .screen{position:relative;min-height:100vh;display:none;padding:28px 20px 48px}
+  .screen.active{display:block;animation:rise .55s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .wrap{max-width:1040px;margin:0 auto}
+  h1{font-size:clamp(40px,8vw,88px);line-height:.95;font-weight:900}
+  h2{font-size:clamp(22px,3vw,30px);font-weight:700}
+  h3{font-size:22px;font-weight:700}
+  .eyebrow{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--yellow);font-weight:600;margin-bottom:12px;display:block}
+  .lede{font-size:17px;line-height:1.6;color:#d9e6dc;max-width:560px;margin:14px 0 0}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:36px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .brandmark{font-family:"Playfair Display",Georgia,serif;font-weight:900;text-transform:uppercase;letter-spacing:2px;font-size:16px;color:var(--cream)}
+  .brandmark span{color:var(--yellow)}
+
+  /* ---------- splash ---------- */
+  #splash{display:none;place-items:center;text-align:center;padding:24px;cursor:pointer;background:radial-gradient(circle at 50% 40%,var(--moss),var(--forest) 70%)}
+  #splash.active{display:grid;animation:none}
+  .logo{display:flex;flex-direction:column;align-items:center;gap:22px;animation:logoIn 1s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes logoIn{from{opacity:0;transform:scale(.7) translateY(20px)}to{opacity:1;transform:none}}
+  .mark{width:150px;height:150px;border-radius:50%;background:var(--yellow);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(242,194,48,.15),0 0 0 22px rgba(242,194,48,.06)}
+  .mark svg{width:88px;height:88px}
+  .logo-name{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:clamp(40px,8vw,72px);line-height:1;letter-spacing:2px;text-transform:uppercase;margin:0}
+  .logo-name span{color:var(--yellow)}
+  .logo-tag{font-size:13px;letter-spacing:4px;text-transform:uppercase;color:var(--sage);margin:0}
+  .tap{margin-top:36px;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--cream);opacity:.7;animation:blink 1.8s ease-in-out infinite}
+  @keyframes blink{50%{opacity:.25}}
+
+  /* ---------- buttons and panels ---------- */
+  .panel{background:var(--paper);color:var(--ink);border-radius:4px;padding:28px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;width:100%;padding:14px 18px;border:0;border-radius:2px;font:600 13px Inter,system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;cursor:pointer;background:var(--yellow);color:var(--forest);transition:transform .15s,background .2s;text-decoration:none}
+  .btn:hover{transform:translateY(-2px);background:#ffd45c}
+  .btn.outline{background:transparent;color:var(--cream);border:1px solid var(--cream);width:auto;margin-top:0;padding:10px 16px}
+  .btn.outline:hover{background:var(--cream);color:var(--forest)}
+  .btn.small{width:auto;padding:10px 16px;margin-top:0}
+
+  /* ---------- login ---------- */
+  #login{display:none;grid-template-columns:1.1fr .9fr;gap:0;padding:0;min-height:100vh}
+  #login.active{display:grid;animation:rise .55s ease both}
+  .login-hero{padding:56px 48px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+  .login-hero h1{font-size:clamp(56px,9vw,120px)}
+  .login-hero .yes{color:var(--yellow)}
+  .sticker{position:absolute;right:40px;bottom:60px;background:var(--yellow);color:var(--forest);width:132px;height:132px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font:700 13px Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;transform:rotate(-12deg)}
+  .login-form{background:var(--paper);color:var(--ink);padding:56px 44px;display:flex;flex-direction:column;justify-content:center}
+  label{display:block;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin:16px 0 6px;color:var(--moss);font-weight:600}
+  input,select{width:100%;padding:13px 14px;border:1px solid #cfc6b0;background:#fff;color:var(--ink);font:16px Inter,sans-serif;border-radius:2px;outline:none}
+  input:focus,select:focus{border-color:var(--moss);box-shadow:0 0 0 3px rgba(28,74,55,.15)}
+  .err{color:var(--rust);font-size:14px;min-height:22px;margin-top:10px}
+  .hint{font-size:12px;color:var(--muted);margin-top:14px}
+
+  /* ---------- dashboard ---------- */
+  .hero{display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:end;margin-bottom:48px}
+  @media(max-width:760px){.hero{grid-template-columns:1fr}}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line)}
+  @media(max-width:860px){.grid3{grid-template-columns:1fr}}
+  .tile{position:relative;background:var(--moss);color:var(--cream);text-align:left;border:0;cursor:pointer;padding:34px 28px 28px;min-height:340px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:background .3s,color .3s;border-right:1px solid var(--line)}
+  .tile:last-child{border-right:0}
+  .tile:hover{background:var(--yellow);color:var(--forest)}
+  .tile:hover .num,.tile:hover .tag{color:var(--forest)}
+  .tile .num{font:900 84px "Playfair Display",Georgia,serif;color:var(--yellow);line-height:1;transition:color .3s}
+  .tile h3{font-size:30px;margin-top:auto}
+  .tile p{font-size:15px;line-height:1.55;opacity:.9;margin:12px 0 0}
+  .tile .tag{display:inline-block;margin-top:18px;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;color:var(--yellow);transition:color .3s}
+  .tile .arrow{position:absolute;top:28px;right:28px;font-size:26px;transition:transform .3s}
+  .tile:hover .arrow{transform:translate(4px,-4px)}
+
+  /* ---------- inner pages ---------- */
+  .pagehead{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:end;margin-bottom:32px}
+  .pagehead h1{font-size:clamp(44px,7vw,80px)}
+  .card{background:var(--paper);color:var(--ink);padding:26px;border-radius:4px}
+  .card+.card{margin-top:20px}
+  .card h2{color:var(--forest);margin-bottom:14px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.cols{grid-template-columns:1fr}}
+  .list{list-style:none;padding:0;margin:0}
+  .list li{padding:13px 0;border-bottom:1px solid #e3dccb;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .list li:last-child{border-bottom:0}
+  .list a{color:var(--moss);font-weight:600;text-decoration:none;font-size:14px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;border-bottom:2px solid var(--yellow);padding-bottom:1px}
+  .list a:hover{background:var(--yellow)}
+  .num-sm{font:900 22px "Playfair Display",Georgia,serif;color:var(--rust);min-width:70px;display:inline-block}
+  .muted{color:var(--muted);font-size:14px}
+  .mode{display:flex;gap:16px;align-items:flex-start;padding:16px;border:1px solid #e3dccb;margin-top:10px;background:#fff}
+  .mode .ic{font-size:30px;line-height:1}
+  .mode small{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+  .pill{display:inline-block;padding:6px 12px;background:var(--yellow);color:var(--forest);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;margin:6px 6px 0 0}
+  .pill.warn{background:var(--rust);color:#fff}
+  .result{display:none;margin-top:28px}
+  .result.show{display:block;animation:rise .45s ease both}
+  .route{font-size:clamp(28px,4vw,44px);margin-bottom:6px}
+  .dist{color:var(--moss);font-weight:600;margin-bottom:6px}
+  .notes{font-size:13px;color:var(--muted);margin-top:14px;line-height:1.55}
+  .status{font-size:14px;color:#d9e6dc}
+  .tag-sm{display:inline-block;background:var(--yellow);color:var(--forest);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;padding:3px 8px;margin-left:8px}
+  .sos{display:block;width:100%;background:var(--rust);color:#fff;border:0;padding:22px;font:900 26px "Playfair Display",Georgia,serif;text-transform:uppercase;letter-spacing:1px;cursor:pointer;margin-bottom:24px;animation:throb 2.2s infinite}
+  .sos:hover{background:#d9634a}
+  @keyframes throb{50%{box-shadow:0 0 0 14px rgba(200,85,61,0)}}
+  .dialog-num{font:900 26px "Playfair Display",Georgia,serif;color:var(--rust);min-width:72px;display:inline-block}
+  @media(max-width:700px){#login{grid-template-columns:1fr}.login-hero{padding:36px 24px 20px}.login-form{padding:36px 24px}.sticker{display:none}}
+
+/* splash v4: mountain scene + tiger logo */
+#splash{background:#0b1f2a;overflow:hidden}
+.scene{position:fixed;inset:0;z-index:0}
+.scene svg{width:100%;height:100%;display:block}
+.scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.5))}
+#splash .logo,#splash .tap{position:relative;z-index:1}
+#splash .mark{width:170px;height:170px;border-radius:50%;background:rgba(8,22,16,.72);border:2px solid rgba(243,236,220,.55);box-shadow:0 0 0 10px rgba(243,236,220,.06),0 18px 50px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px}
+#splash .mark img{width:100%;height:auto;display:block}
+#splash .logo-name{color:var(--cream);text-shadow:0 4px 24px rgba(0,0,0,.5)}
+
+/* v5: guest/sign-in actions and SOS shortcut */
+.splash-actions{display:flex;flex-direction:column;gap:12px;width:min(320px,86vw);margin-top:34px;position:relative;z-index:1}
+.splash-btn{margin-top:0;padding:16px 18px;font-size:14px}
+.splash-actions .btn.outline{color:var(--cream);border-color:var(--cream);width:100%}
+.sos-chip{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:14px 18px;border:2px solid #fff;border-radius:2px;background:#e0271a;color:#fff;font:800 15px Inter,system-ui,sans-serif;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 24px rgba(224,39,26,.45);transition:background .2s,transform .15s}
+.sos-chip:hover{background:#ff3b2b;transform:translateY(-2px)}
+.splash-actions .sos-chip{margin-top:6px}
+.btn:focus-visible,.sos-chip:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* v6: tickable checklist */
+.chk{display:flex;align-items:center;gap:12px;font-size:15px;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:400;margin:0;cursor:pointer;width:100%}
+.chk input{width:18px;height:18px;margin:0;padding:0;accent-color:var(--moss);flex:0 0 auto}
+.chk input:checked + span{text-decoration:line-through;opacity:.6}
+
+/* v8: budget planner */
+.toggle{display:flex;align-items:center;gap:10px;font-size:15px;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:500;margin:0;cursor:pointer}
+.toggle input{width:18px;height:18px;margin:0;padding:0;accent-color:var(--moss);flex:0 0 auto}
+.bud-top{display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.donut{width:190px;height:190px;border-radius:50%;position:relative;flex:0 0 auto}
+.donut-hole{position:absolute;inset:38px;border-radius:50%;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.donut-hole strong{font:900 19px "Playfair Display",Georgia,serif;color:var(--forest)}
+.donut-hole span{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.legend{flex:1;min-width:220px}
+.bar-row{margin:12px 0}
+.bar-head{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:5px;flex-wrap:wrap}
+.bar-track{height:12px;background:#e6dfcc;border-radius:2px;overflow:hidden}
+.bar-fill{height:100%;transition:width .5s ease}
+.meter{height:14px;background:#e6dfcc;border-radius:2px;overflow:hidden;margin:8px 0}
+.meter>div{height:100%;transition:width .5s}
+.dot{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:8px;vertical-align:middle}
+.save-note{font-size:14px;color:var(--moss);font-weight:600;margin:14px 0 0}
+
+/* v9: password show/hide */
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:76px}
+.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;padding:8px 10px;font:600 12px Inter,system-ui,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--moss)}
+.pw-toggle:hover{color:var(--ink);text-decoration:underline}
+.pw-toggle:focus-visible{outline:2px solid var(--moss);outline-offset:2px;border-radius:2px}
+
+/* v10: demo credentials on splash, verified sign-in */
+.cred-card{background:rgba(8,22,16,.72);border:1px solid rgba(243,236,220,.4);border-radius:4px;padding:12px 18px;margin-top:22px;font-size:14px;color:var(--cream);text-align:left;width:min(320px,86vw);position:relative;z-index:1;line-height:1.7}
+.cred-title{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--yellow);margin-bottom:4px;font-weight:700}
+
+/* v12: registration */
+.reg-card{max-width:460px;margin:32px auto;padding:36px}
+.text-link{background:none;border:0;padding:0;color:var(--moss);font:600 inherit;text-decoration:underline;cursor:pointer}
+.text-link:hover{color:var(--ink)}
+
+/* v14: login layout */
+.create-line{font-size:14px;color:var(--muted);text-align:center;margin:16px 0 0}
+.guest-btn{width:100%;margin-top:12px;color:var(--ink);border-color:var(--moss)}
+.guest-btn:hover{background:var(--moss);color:var(--cream)}
+
+/* v16: location fallback */
+.text-link.subtle{font-size:13px;font-weight:500;color:var(--muted);text-decoration:underline;margin-top:8px}
+.text-link.subtle:hover{color:var(--ink)}
+.manual-row{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.manual-row input{flex:1;min-width:180px}
+.manual-row .btn.small{width:auto;margin-top:0;white-space:nowrap}
+
+/* v17: sightseeing */
+.list a{min-width:max-content}
+
+/* v18: emergency location fallback */
+
+/* v19: centre mission box titles */
+.tile{text-align:center;align-items:center}
+.tile>div{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%}
+.tile p{max-width:280px;margin-left:auto;margin-right:auto}
+
+/* v20: call links and toast */
+a.sos{display:block;text-align:center;text-decoration:none;color:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--forest);color:var(--cream);padding:12px 18px;border-left:4px solid var(--yellow);font-size:14px;line-height:1.4;max-width:90vw;opacity:0;transition:opacity .3s,transform .3s;z-index:50;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- visual refresh ---------- */
+:root{
+  --forest:#173d30; --moss:#2b654c; --sage:#a9c6ad; --cream:#f3f5ef; --paper:#fffefa;
+  --ink:#19392e; --muted:#63776d; --yellow:#e8bc54; --rust:#c45140; --line:rgba(25,57,46,.14);
+}
+body{background:var(--cream);color:var(--ink)}
+h1,h2,h3{text-transform:none;letter-spacing:-.025em}
+.screen{padding:clamp(22px,4vw,48px) 20px 56px}
+.wrap{max-width:1120px}
+.eyebrow{letter-spacing:2px}
+.lede{color:var(--muted)}
+.login-hero .lede{color:#d9e6dc}
+.topbar{border-color:var(--line);margin-bottom:clamp(28px,5vw,48px)}
+.brandmark{color:var(--ink);letter-spacing:1.2px}
+.login-hero .brandmark{color:var(--cream)}
+#login{grid-template-columns:minmax(0,1.1fr) minmax(360px,.9fr)}
+.login-hero{
+  min-height:100vh;padding:clamp(36px,7vw,88px);
+  color:var(--cream);
+  background:radial-gradient(ellipse at 82% 18%,rgba(113,153,113,.35),transparent 38%),linear-gradient(145deg,#173d30,#102a22);
+}
+.login-hero h1{font-size:clamp(54px,8vw,104px);line-height:.98;letter-spacing:-.045em}
+.login-form{padding:clamp(32px,6vw,76px);box-shadow:-18px 0 60px rgba(12,35,27,.08)}
+.login-form h2,.reg-card h2{font-size:clamp(28px,4vw,38px);letter-spacing:-.035em}
+label{font-size:11px;letter-spacing:1px;margin:18px 0 8px}
+input,select{min-height:48px;border:1px solid #d7ddd2;border-radius:10px;background:#fff;padding:12px 14px;transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus{border-color:var(--moss);box-shadow:0 0 0 4px rgba(43,101,76,.13)}
+.btn{width:auto;min-height:48px;margin-top:18px;padding:13px 20px;border-radius:11px;background:var(--moss);color:#fff;font-size:14px;letter-spacing:.1px;text-transform:none;box-shadow:0 5px 14px rgba(23,61,48,.12);transition:transform .18s,background .18s,box-shadow .18s}
+.btn:hover{background:var(--forest);color:#fff;transform:translateY(-1px);box-shadow:0 8px 18px rgba(23,61,48,.18)}
+.btn.outline{color:var(--ink);border-color:#cdd7ce;box-shadow:none}
+.btn.outline:hover{background:#e8eee6;color:var(--forest)}
+.login-form .btn,.reg-card>.btn{width:100%}
+.btn.small{min-height:42px;padding:10px 16px}
+.text-link{color:var(--moss)}
+.hero{gap:28px;align-items:center;margin-bottom:36px}
+.hero h1{font-size:clamp(54px,8vw,86px);line-height:.98}
+.hero .lede{font-size:16px}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;border:0}
+.tile{
+  min-height:280px;padding:28px;border:1px solid rgba(25,57,46,.08);border-radius:18px;
+  background:linear-gradient(145deg,#e7efe4,#fffefa);color:var(--ink);text-align:left;align-items:stretch;
+  box-shadow:0 10px 28px rgba(24,52,39,.06);transition:transform .2s,box-shadow .2s,background .2s,color .2s;
+}
+.tile:nth-child(2){background:linear-gradient(145deg,#e8eee9,#fffefa)}
+.tile:nth-child(3){background:linear-gradient(145deg,#f3ebe0,#fffefa)}
+.tile>div{align-items:flex-start;text-align:left}
+.tile:hover{background:var(--forest);color:var(--cream);transform:translateY(-4px);box-shadow:0 18px 36px rgba(24,52,39,.16)}
+.tile .num,.tile .tag{color:var(--moss)}
+.tile:hover .num,.tile:hover .tag{color:var(--yellow)}
+.tile .arrow{color:var(--moss)}
+.tile:hover .arrow{color:var(--yellow)}
+.tile h3{font-size:26px}
+.pagehead{gap:18px;margin-bottom:26px}
+.pagehead h1{font-size:clamp(38px,6vw,64px);line-height:1}
+.num-sm{font:700 18px Inter,system-ui,sans-serif;color:var(--moss);min-width:44px}
+.panel,.card{border:1px solid rgba(25,57,46,.08);border-radius:16px;box-shadow:0 10px 28px rgba(24,52,39,.055)}
+.panel{padding:clamp(20px,3vw,32px)}
+.card{padding:clamp(20px,3vw,30px)}
+.card h2{font-size:24px;letter-spacing:-.025em}
+.cols{gap:12px 18px}
+.notes{font-size:13px}
+.mode{border:1px solid #e6e9e1;border-radius:12px;padding:16px;background:#fff}
+.list li{border-color:#e9ece5}
+.list a{letter-spacing:.3px;text-transform:none}
+.pill,.tag-sm{letter-spacing:.5px}
+.result{margin-top:24px}
+.result .card+.card{margin-top:14px}
+.route{font-weight:700;letter-spacing:-.035em}
+.sos{border-radius:14px;animation:none;box-shadow:0 8px 24px rgba(196,81,64,.18)}
+.sos:hover{background:#ad3e31}
+.toast{border-radius:10px}
+.btn:focus-visible,.sos-chip:focus-visible,.tile:focus-visible,a:focus-visible,.text-link:focus-visible{
+  outline:3px solid var(--yellow);outline-offset:3px
+}
+@media(max-width:860px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+  #login{grid-template-columns:1fr}
+  .login-hero{min-height:auto;padding:32px 24px 28px}
+  .login-hero h1{font-size:clamp(48px,13vw,68px)}
+  .login-form{padding:34px 24px 42px;box-shadow:0 -12px 32px rgba(12,35,27,.07)}
+  .sticker{display:none}
+  .grid3{grid-template-columns:1fr;gap:12px}
+  .tile{min-height:220px}
+  .screen{padding-left:16px;padding-right:16px}
+  .topbar{margin-bottom:30px}
+  .pagehead{gap:10px}
+  .num-sm{min-width:34px}
+  .manual-row .btn.small{width:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<section id="login" class="screen">
+  <div class="login-hero">
+    <div>
+      <span class="eyebrow">Eco adventure companion</span>
+      <h1>Explore<br><span class="yes">Beyond</span><br>Limits</h1>
+      <p class="lede">Plan your route, find help on the road, and stay safe in the wild. One app for every stage of the voyage.</p>
+    </div>
+    <div class="sticker">Wild<br>Voyage<br>Est. 2026</div>
+  </div>
+  <div class="login-form">
+    <span class="eyebrow" style="color:var(--moss)">Sign in</span>
+    <h2>Welcome back</h2>
+    <label for="user">Username or email</label>
+    <input id="user" placeholder="Enter your username or email" autocomplete="username">
+    <label for="pass">Password</label>
+    <div class="pw-wrap">
+      <input id="pass" type="password" placeholder="Enter your password" autocomplete="current-password">
+      <button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password" aria-pressed="false">Show</button>
+    </div>
+    <div class="err" id="loginErr"></div>
+    <button class="btn" id="loginBtn">Sign in →</button>
+    <p class="create-line">Don't have an account? <button type="button" class="text-link" data-go="register">Create an account</button></p>
+  </div>
+</section>
+
+<!-- ================= REGISTER ================= -->
+<section id="register" class="screen">
+  <div class="reg-card panel">
+    <span class="eyebrow" style="color:var(--moss)">Create account</span>
+    <h2>Join Wild Voyage</h2>
+    <label for="rName">Full name</label>
+    <input id="rName" autocomplete="name">
+    <label for="rUser">Username</label>
+    <input id="rUser" autocomplete="username" placeholder="3 to 20 letters, numbers, . or _">
+    <label for="rEmail">Email</label>
+    <input id="rEmail" type="email" autocomplete="email" placeholder="you@example.com">
+    <label for="rPass">Password</label>
+    <div class="pw-wrap">
+      <input id="rPass" type="password" autocomplete="new-password" placeholder="At least 8 characters, with a letter and a number">
+      <button type="button" class="pw-toggle" id="rPassToggle" aria-label="Show password" aria-pressed="false">Show</button>
+    </div>
+    <label for="rPass2">Confirm password</label>
+    <div class="pw-wrap">
+      <input id="rPass2" type="password" autocomplete="new-password">
+      <button type="button" class="pw-toggle" id="rPass2Toggle" aria-label="Show password" aria-pressed="false">Show</button>
+    </div>
+    <div class="err" id="regErr"></div>
+    <button class="btn" id="regBtn">Create account →</button>
+    <p class="hint">Already registered? <button type="button" class="text-link" data-go="login">Sign in</button></p>
+  </div>
+</section>
+
+<!-- ================= DASHBOARD ================= -->
+<section id="dashboard" class="screen">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brandmark">Wild <span>Voyage</span></div>
+      <button class="btn outline" data-go="login">Sign out</button>
+    </div>
+
+    <div class="hero">
+      <div>
+        <span class="eyebrow">Your dashboard</span>
+        <h1>Where to<br>next?</h1>
+      </div>
+      <div>
+        <p class="lede" style="margin-top:0">Welcome, <strong id="who" style="color:var(--yellow)">traveller</strong>. Choose a mission below: plan a journey, get help on the move, or call for emergency support.</p>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <button class="tile" data-go="plan">
+        <span class="arrow">↗</span>
+        <div>
+          <h3>Plan a Trip</h3>
+          <p>Pick a start and a destination. Get transport options, stays, a checklist and a budget estimate.</p>
+          <span class="tag">Start planning</span>
+        </div>
+      </button>
+      <button class="tile" data-go="ontrip">
+        <span class="arrow">↗</span>
+        <div>
+          <h3>On a Trip</h3>
+          <p>Find fuel, food, rest stops, ATMs, restrooms and EV charging close to where you are now.</p>
+          <span class="tag">Find nearby</span>
+        </div>
+      </button>
+      <button class="tile" data-go="emergency">
+        <span class="arrow">↗</span>
+        <div>
+          <h3>Emergency</h3>
+          <p>Emergency numbers, your personal contacts, and the nearest hospitals, medical shops, petrol bunks and police.</p>
+          <span class="tag">Get help now</span>
+        </div>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PLAN A TRIP ================= -->
+<section id="plan" class="screen">
+  <div class="wrap">
+    <div class="topbar"><button class="btn outline" data-go="dashboard">← Back</button><div class="brandmark">Wild <span>Voyage</span></div></div>
+    <div class="pagehead">
+      <span class="num-sm" style="font-size:40px">01</span>
+      <div><span class="eyebrow">Mission one</span><h1>Plan a trip</h1></div>
+    </div>
+
+    <div class="panel">
+      <div class="cols">
+        <div><label for="from">From</label><input id="from" list="cities" placeholder="e.g. Hyderabad"></div>
+        <div><label for="to">To</label><input id="to" list="cities" placeholder="e.g. Jim Corbett National Park"></div>
+        <div><label for="days">Number of days</label><input id="days" type="number" min="1" max="30" value="3"></div>
+        <div><label for="travellers">Number of travellers</label><input id="travellers" type="number" min="1" max="50" value="2"></div>
+        <div><label for="budget">Budget (₹, optional)</label><input id="budget" type="number" min="0" placeholder="e.g. 15000"></div>
+      </div>
+      <datalist id="cities"></datalist>
+      <p class="notes">Choose from eco-tourism spots, temples and heritage sites, viewpoints, cities, and towns.</p>
+      <button class="btn" id="planBtn">Show my trip options →</button>
+      <div class="err" id="planErr"></div>
+    </div>
+
+    <div class="result" id="planResult">
+      <div class="card">
+        <span class="eyebrow" style="color:var(--moss)">Your route</span>
+        <div class="route" id="routeTitle"></div>
+        <p class="dist" id="distText"></p>
+      </div>
+      <div class="card" id="ecoCard" style="display:none"></div>
+      <div class="card">
+        <h2>Ways to travel</h2>
+        <div id="modes"></div>
+      </div>
+      <div class="card">
+        <h2>Hotels and stays</h2>
+        <ul class="list" id="hotelLinks"></ul>
+      </div>
+      <div class="card">
+        <h2>Trip essentials</h2>
+        <ul class="list" id="checklist"></ul>
+      </div>
+      <div class="card" id="budgetCard" style="display:none">
+        <h2>Eco budget planner</h2>
+        <label class="toggle"><input type="checkbox" id="ecoMode"><span>Sustainable mode: shared transit, homestays and local food</span></label>
+        <div id="budgetOut" style="margin-top:18px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ON A TRIP ================= -->
+<section id="ontrip" class="screen">
+  <div class="wrap">
+    <div class="topbar"><button class="btn outline" data-go="dashboard">← Back</button><div class="brandmark">Wild <span>Voyage</span></div></div>
+    <div class="pagehead">
+      <span class="num-sm" style="font-size:40px">02</span>
+      <div><span class="eyebrow">Mission two</span><h1>On a trip</h1></div>
+    </div>
+
+    <div class="panel">
+      <div class="cols" style="align-items:end">
+        <div>
+          <button class="btn small" id="locateBtn" style="margin-top:0">📍 Use my location</button>
+          <p class="status" id="locStatus" style="color:var(--muted);margin-top:10px">Location not set yet.</p>
+          <button type="button" class="text-link subtle" id="manualToggle">Enter location manually</button>
+          <div id="manualBox" style="display:none;margin-top:12px">
+            <label for="manualLoc">City or highway</label>
+            <div class="manual-row">
+              <input id="manualLoc" placeholder="e.g. Kaziranga or NH-37 near Guwahati">
+              <button type="button" class="btn small" id="setLocBtn">Set Location</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label for="facilityType">Show me</label>
+          <select id="facilityType">
+            <option value="all">All facilities</option>
+            <option value="fuel">Fuel and EV charging</option>
+            <option value="food">Food and rest stops</option>
+            <option value="services">ATMs, restrooms and essentials</option>
+            <option value="sights">Sightseeing &amp; attractions</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h2>Nearby places &amp; facilities</h2>
+      <ul class="list" id="facilityList"></ul>
+      <p class="notes">Each link opens a live map search centred on your location, so you can check distance, hours and ratings.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EMERGENCY ================= -->
+<section id="emergency" class="screen">
+  <div class="wrap">
+    <div class="topbar"><button class="btn outline" data-go="dashboard">← Back</button><div class="brandmark">Wild <span>Voyage</span></div></div>
+    <div class="pagehead">
+      <span class="num-sm" style="font-size:40px">03</span>
+      <div><span class="eyebrow" style="color:var(--rust)">Mission three</span><h1>Emergency</h1></div>
+    </div>
+
+    <a class="sos" id="sosBtn" href="tel:112" target="_top">Call 112 · Emergency</a>
+
+    <div class="card">
+      <h2>Emergency numbers (India)</h2>
+      <ul class="list">
+        <li><span><span class="dialog-num">112</span>All-in-one emergency</span><a target="_top" href="tel:112">Call</a></li>
+        <li><span><span class="dialog-num">100</span>Police</span><a target="_top" href="tel:100">Call</a></li>
+        <li><span><span class="dialog-num">102</span>Ambulance</span><a target="_top" href="tel:102">Call</a></li>
+        <li><span><span class="dialog-num">108</span>Emergency ambulance</span><a target="_top" href="tel:108">Call</a></li>
+        <li><span><span class="dialog-num">101</span>Fire</span><a target="_top" href="tel:101">Call</a></li>
+        <li><span><span class="dialog-num">1091</span>Women's helpline</span><a target="_top" href="tel:1091">Call</a></li>
+        <li><span><span class="dialog-num">1098</span>Childline</span><a target="_top" href="tel:1098">Call</a></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>My emergency contacts</h2>
+      <div class="cols">
+        <div><label for="cName">Name</label><input id="cName" placeholder="e.g. Mom"></div>
+        <div><label for="cPhone">Phone</label><input id="cPhone" type="tel" placeholder="+91 ..."></div>
+      </div>
+      <button class="btn small" id="addContact" style="margin-top:16px">Add contact</button>
+      <ul class="list" id="contactList" style="margin-top:12px"></ul>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px">
+        <h2 style="margin:0">Nearby help</h2>
+        <button class="btn small" id="locateBtn2" style="background:var(--moss);color:var(--cream)">📍 Use my location</button>
+      </div>
+      <p class="status" id="locStatus2" style="color:var(--muted);margin:6px 0 4px">Location not set. Links will open a general map search.</p>
+      <button type="button" class="text-link subtle" id="manualToggle2">Enter location manually</button>
+      <div id="manualBox2" style="display:none;margin-top:12px">
+        <label for="manualLoc2">City or highway</label>
+        <div class="manual-row">
+          <input id="manualLoc2" placeholder="e.g. Nadargul or NH-44 near Hyderabad">
+          <button type="button" class="btn small" id="setLocBtn2">Set Location</button>
+        </div>
+      </div>
+      <ul class="list" id="helpList"></ul>
+    </div>
+  </div>
+</section>
+
+<script src="/app.js"></script>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
